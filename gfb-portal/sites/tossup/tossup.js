@@ -253,7 +253,7 @@ Wrong timing: They like each other, but one of them isn't ready.`;
       : `<div class="tu-f"><span>Results and percentages</span><div class="tu-wrows">${d.outcomes.map(wRow).join("")}</div>
           <button type="button" class="tu-textbtn" data-tu="addrow">+ Add a result</button><p class="tu-help" id="tu-total">${totalNote(total(d))}</p>
           ${d.registry ? `<p class="tu-help">Results here can be saved to a Sim's Registry file as <b>${REG_LABEL[d.registry].toLowerCase()}</b>.</p>` : ""}</div>`;
-    return `<form class="tu-sheet wide" data-f="edit" data-id="${d.id}"><div class="tu-sheethead"><h2>${tile(d)} Edit deck</h2></div>
+    return `<form class="tu-sheet tu-wide" data-f="edit" data-id="${d.id}"><div class="tu-sheethead"><h2>${tile(d)} Edit deck</h2></div>
       <div class="tu-f2">${field("Name", `<input name="name" value="${esc(d.name)}" required>`)}${colorField(d.color)}</div>
       ${glyphField(d.glyph)}${list}${err}
       ${d.kind === "list" ? `<p class="tu-help tu-where">${esc(deckSub(d))}. ${left(d) === d.cards.length ? "Fresh deck." : "The deck reshuffles on its own once every card has come up."}</p>` : ""}

@@ -119,7 +119,7 @@
 /* sheets */
 .tu-modal{position:absolute;inset:0;background:rgba(20,4,20,.6);display:grid;place-items:start center;padding:24px 14px;overflow:auto;z-index:40;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .tu-sheet{background:linear-gradient(170deg,#4A1446,var(--plum2));border:1px solid var(--line);border-radius:34px;padding:22px 24px;width:min(480px,100%);display:grid;gap:14px;box-shadow:0 30px 70px rgba(10,2,10,.55);color:var(--cream)}
-.tu-sheet.wide{width:min(640px,100%)}
+.tu-sheet.tu-wide{width:min(640px,100%)}
 .tu-sheethead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .tu-sheethead .tu-tile{width:36px;height:36px}
 .tu-f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--faint);min-width:0}.tu-f em{font-style:normal;font-weight:500;margin-left:4px}
