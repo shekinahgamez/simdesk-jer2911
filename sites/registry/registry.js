@@ -96,7 +96,16 @@ const Registry = (() => {
   const photoOf = s => s.portrait ? `<img loading="lazy" decoding="async" src="${esc(s.portrait)}" alt="">` : esc(initials(s.name));
   const meta = (s, town) => [ageOf(s), dash(s.career), town ? s.residence : ""].filter(Boolean).join(" · ");
   const personRow = s => `<a class="rg-li rg-person" href="#/registry/${s.id}"><span class="rg-idp">${photoOf(s)}</span><span class="t"><b>${esc(s.name)}</b><small>${esc(meta(s, true))}</small></span>${pill(s)}</a>`;
-  const personCard = s => `<a class="rg-card" href="#/registry/${s.id}"><span class="rg-cph">${photoOf(s)}<span class="rg-fno">GFB-${esc(s.file_no)}</span>${pill(s)}</span><span class="rg-cb"><b>${esc(s.name)}</b><small>${esc([ageOf(s), s.residence].filter(Boolean).join(" · "))}</small></span></a>`;
+  const TINTS = [["#B4CFE8","#E4D9FA"],["#E7B7C4","#B4CFE8"],["#B5D0BC","#E7B7C4"],["#CDC1EA","#B5D0BC"]];
+  const tintOf = s => TINTS[hue(s.id || s.name) % TINTS.length];
+  const personCard = s => { const [bg, tape] = tintOf(s), t = hue(s.name) % 5, rot = [-1.2, .8, -.6, 1.1, -.3][t], secret = linksFor(s.id).some(l => l.secret);
+    return `<a class="rg-pol" href="#/registry/${s.id}" style="--tint:${bg};--tape:${tape};--r:${rot}deg"><i class="rg-tape"></i>${secret ? `<span class="rg-stamp">SECRET</span>` : ""}<span class="rg-pim">${s.portrait ? `<img loading="lazy" decoding="async" src="${esc(s.portrait)}" alt="">` : `<b>${esc(initials(s.name))}</b>`}</span><span class="rg-pnm">${esc(stripNick(s.name))}</span><span class="rg-pfn">GFB-${esc(s.file_no)}${s.household ? " · " + esc(s.household) : ""}</span></a>`; };
+  /* Today's intel: the same counts the filters use, shown as things to do */
+  function intelCard(pend){
+    const noJob = data.sims.filter(x => !x.career).length, homeless = data.sims.filter(x => statusOf(x) === "Homeless").length;
+    const row = (n, label, act, c) => `<div class="rg-intel"><span class="n" style="background:${c}">${n}</span><span class="l">${label}</span>${act ? `<button type="button" class="rg-link" ${act}>Review</button>` : ""}</div>`;
+    return `<section class="rg-intelcard"><h4>Today's intel</h4>${row(noJob, "Files missing a job", 'data-filter="Incomplete"', "#E7B7C4")}${row(homeless, "Sims without a home", 'data-filter="Homeless"', "#B5D0BC")}${row(pend.length, "Awaiting a file", "", "#B4CFE8")}</section>`;
+  }
   /* phone list (letter sections when sorted by name) and iPad grid; CSS shows the one that fits the width */
   function resultsHTML(){
     const v = sortedVisible();
@@ -108,7 +117,7 @@ const Registry = (() => {
       v.forEach(x => { const c = (stripNick(x.name)[0] || "#").toUpperCase(), k = /[A-Z]/.test(c) ? c : "#"; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
       list = [...by].map(([k, a]) => `<p class="rg-letter">${k}</p><div class="rg-group">${a.map(personRow).join("")}</div>`).join("");
     }
-    return `<div class="rg-listview">${list}</div><div class="rg-grid">${v.map(personCard).join("")}</div>`;
+    return `<div class="rg-listview">${list}</div><div class="rg-grid rg-pgrid">${v.map(personCard).join("")}</div>`;
   }
   function pendingNames(){
     const filed = new Set(data.sims.map(s => s.name.toLowerCase()));
@@ -184,6 +193,7 @@ const Registry = (() => {
   }
   function drawGallery(){
     if (st.view === "census") return drawCensus();
+    const ftab = (k, label, n) => `<button type="button" class="rg-ftab ${st.filter === k ? "on" : ""}" data-filter="${k}" aria-pressed="${st.filter === k}">${label}${n != null ? ` <small>${n}</small>` : ""}</button>`;
     const chip = (k, label, n) => `<button type="button" class="ui-chip ${st.filter === k ? "on" : ""}" data-filter="${k}" aria-pressed="${st.filter === k}"><span>${label}${n != null ? ` <small>${n}</small>` : ""}</span></button>`;
     const chev = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const filtered = !!st.where || st.sort !== "name";
@@ -200,14 +210,15 @@ const Registry = (() => {
         ${st.msg ? `<p class="rg-msg ${st.err ? "err" : ""}" role="status">${esc(st.msg)}</p>` : ""}
         <div class="rg-cols">
           <div class="rg-main">
-            <div class="rg-titlerow"><h2 class="rg-title">Residents</h2></div>
-            <div class="rg-chiprow"><div class="ui-chips rg-statchips" role="group" aria-label="Show">${chip("All", "All")}${chip("Housed", "Housed")}${chip("Homeless", "Homeless")}${chip("Townie", "Townies")}${chip("Incomplete", "Incomplete")}</div><label class="rg-sortlab">Sorted by <b>${esc(sortName().toLowerCase())}</b>${chev}<select id="rg-sort" aria-label="Sort">${sortOptions()}</select></label></div>
+            <div class="rg-titlerow"><div><p class="rg-eyebrow">Simerican Office of Resident Affairs</p><h2 class="rg-title">The watchlist</h2></div></div>
+            <div class="rg-chiprow"><div class="rg-ftabs" role="group" aria-label="Show">${ftab("All", "All files", data.sims.length)}${ftab("Housed", "Housed")}${ftab("Homeless", "Homeless")}${ftab("Townie", "Townies")}${ftab("Incomplete", "Incomplete")}</div><label class="rg-sortlab">Sorted by <b>${esc(sortName().toLowerCase())}</b>${chev}<select id="rg-sort" aria-label="Sort">${sortOptions()}</select></label></div>
             ${activeLine()}
             <div class="ui-chips rg-wherechips" role="group" aria-label="Where">${whereRows.map(([k, n, c]) => `<button type="button" class="ui-chip ${st.where === k ? "on" : ""}" data-where="${esc(k)}" aria-pressed="${st.where === k}"><span>${esc(n)} <small>${c}</small></span></button>`).join("")}</div>
             <div id="rg-results">${resultsHTML()}</div>
           </div>
           <aside class="rg-side">
             <section class="rg-wheresec"><p class="rg-shd">Where</p><div class="rg-group">${whereRows.map(([k, n, c]) => `<button type="button" class="rg-li" data-where="${esc(k)}" aria-pressed="${st.where === k}"><span class="t">${esc(n)}</span><span class="v">${c}</span><span class="rg-tick" aria-hidden="true">${st.where === k ? "✓" : ""}</span></button>`).join("")}</div></section>
+            ${intelCard(pend)}
             ${pend.length ? `<section><p class="rg-shd">Awaiting a file</p><div class="rg-group">${pend.map(n => `<button type="button" class="rg-li" data-file="${esc(n)}"><span class="t">${esc(n)}</span><span class="rg-ofile" data-confirm>Open file</span></button>`).join("")}</div><p class="rg-foot">Named in someone's connections but not on file yet.</p></section>` : ""}
           </aside>
         </div></div></div>`;

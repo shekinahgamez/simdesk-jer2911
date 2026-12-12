@@ -539,3 +539,32 @@ html:root .site-registry.fo{
   .fo-ph{width:96px;height:112px;border-width:4px;border-radius:18px}
   .fo-hd h2{font-size:28px}
 }
+
+/* ===== The watchlist as polaroids (approved Field office board, D1) ===== */
+.rg-eyebrow{margin:0 0 2px;font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.site-registry.fo .rg-title{font:700 38px/1.1 var(--serif);margin:0}
+.rg-ftabs{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0;border-bottom:2px solid #fff;padding-bottom:0}
+.rg-ftab{height:46px;padding:0 20px;border:0;border-radius:12px 12px 0 0;background:#E9DFDC;color:#6F6577;font:700 15px var(--sans)}
+.rg-ftab small{font:600 13px var(--mono);margin-left:4px}
+.rg-ftab.on{background:#fff;color:var(--ink)}
+.rg-pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;padding:14px 4px}
+.rg-pol{position:relative;display:flex;flex-direction:column;background:#fff;padding:9px 9px 12px;color:var(--ink);text-decoration:none;transform:rotate(var(--r,0deg));box-shadow:0 10px 18px -10px rgba(42,34,51,.45),0 1px 0 rgba(42,34,51,.08);transition:transform .12s}
+.rg-pol:active{transform:rotate(0) scale(.985)}
+.rg-tape{position:absolute;top:-10px;left:50%;width:58px;height:19px;margin-left:-29px;background:var(--tape);opacity:.85;transform:rotate(-3deg)}
+.rg-pim{display:flex;align-items:flex-end;justify-content:center;aspect-ratio:1/1;background:var(--tint);overflow:hidden}
+.rg-pim img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.rg-pim b{align-self:center;font:600 44px var(--serif);color:rgba(42,34,51,.35)}
+.rg-pnm{font:500 27px/1.05 var(--hand);margin:8px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg-pfn{font:600 10px var(--mono);letter-spacing:.08em;color:var(--muted);margin:3px 2px 0;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg-stamp{position:absolute;right:-6px;top:14px;z-index:2;font:700 9px var(--mono);letter-spacing:.1em;padding:3px 7px;border-radius:3px;background:var(--stamp);color:#fff;transform:rotate(6deg)}
+.rg-intelcard{background:var(--panel);border-radius:16px;padding:16px 20px;margin-bottom:16px;box-shadow:0 6px 14px -10px rgba(42,34,51,.4)}
+.rg-intelcard h4{margin:0 0 6px;font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rg-intel{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--rule2)}
+.rg-intel:last-child{border:0}
+.rg-intel .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 16px var(--sans);flex:none}
+.rg-intel .l{flex:1;font:500 16px/1.25 var(--sans)}
+.rg-intel .rg-link{min-width:0;padding:0}
+@container site (max-width:1000px){ .rg-pgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.rg-pnm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.1em;font-size:25px}
+.site-registry.fo .rg-searchbox:focus-within,.site-registry.fo input:focus{outline-color:#8E6FD0}
+.site-registry.fo .rg-searchbox:focus-within{box-shadow:0 0 0 3px #8E6FD0}
