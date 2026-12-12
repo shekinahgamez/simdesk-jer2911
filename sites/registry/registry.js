@@ -96,7 +96,7 @@ const Registry = (() => {
   const photoOf = s => s.portrait ? `<img loading="lazy" decoding="async" src="${esc(s.portrait)}" alt="">` : esc(initials(s.name));
   const meta = (s, town) => [ageOf(s), dash(s.career), town ? s.residence : ""].filter(Boolean).join(" · ");
   const personRow = s => `<a class="rg-li rg-person" href="#/registry/${s.id}"><span class="rg-idp">${photoOf(s)}</span><span class="t"><b>${esc(s.name)}</b><small>${esc(meta(s, true))}</small></span>${pill(s)}</a>`;
-  const TINTS = [["#B4CFE8","#E4D9FA"],["#E7B7C4","#B4CFE8"],["#B5D0BC","#E7B7C4"],["#CDC1EA","#B5D0BC"]];
+  const TINTS = [["#5A1B33","#3B1F5A"],["#3B1F5A","#5A1B33"],["#6A2330","#2B2252"],["#2B2252","#6A2330"]];
   const tintOf = s => TINTS[hue(s.id || s.name) % TINTS.length];
   const personCard = s => { const [bg, tape] = tintOf(s), t = hue(s.name) % 5, rot = [-1.2, .8, -.6, 1.1, -.3][t], secret = linksFor(s.id).some(l => l.secret);
     return `<a class="rg-pol" href="#/registry/${s.id}" style="--tint:${bg};--tape:${tape};--r:${rot}deg"><i class="rg-tape"></i>${secret ? `<span class="rg-stamp">SECRET</span>` : ""}<span class="rg-pim">${s.portrait ? `<img loading="lazy" decoding="async" src="${esc(s.portrait)}" alt="">` : `<b>${esc(initials(s.name))}</b>`}</span><span class="rg-pnm">${esc(stripNick(s.name))}</span><span class="rg-pfn">GFB-${esc(s.file_no)}${s.household ? " · " + esc(s.household) : ""}</span></a>`; };
@@ -117,7 +117,13 @@ const Registry = (() => {
       v.forEach(x => { const c = (stripNick(x.name)[0] || "#").toUpperCase(), k = /[A-Z]/.test(c) ? c : "#"; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
       list = [...by].map(([k, a]) => `<p class="rg-letter">${k}</p><div class="rg-group">${a.map(personRow).join("")}</div>`).join("");
     }
+    if (st.view === "records") return `<div class="rg-listview">${list}</div>${recordsTable(v)}`;
     return `<div class="rg-listview">${list}</div><div class="rg-grid rg-pgrid">${v.map(personCard).join("")}</div>`;
+  }
+  function recordsTable(v){
+    const row = s => { const n = linksFor(s.id).length, sec = linksFor(s.id).some(l => l.secret);
+      return `<a class="ag-tr" href="#/registry/${s.id}"><span class="ag-th">${s.portrait ? `<img loading="lazy" decoding="async" src="${esc(s.portrait)}" alt="">` : `<b>${esc(initials(s.name))}</b>`}</span><span class="ag-nm">${esc(stripNick(s.name))}</span><span class="ag-fno">GFB-${esc(s.file_no)}</span><span>${s.household ? esc(s.household) : NOFILE}</span><span>${s.career ? esc(dash(s.career)) : NOFILE}</span><span>${pill(s)}</span><span class="ag-n ${sec ? "sec" : ""}">${n || ""}</span></a>`; };
+    return `<div class="ag-table" role="table"><div class="ag-tr ag-hd" role="row"><span></span><span>Name</span><span>File</span><span>Household</span><span>Job</span><span>Status</span><span>Ties</span></div>${v.map(row).join("")}</div>`;
   }
   function pendingNames(){
     const filed = new Set(data.sims.map(s => s.name.toLowerCase()));
@@ -132,7 +138,7 @@ const Registry = (() => {
   const whereOptions = () => `<option value="">Everywhere (${data.sims.length})</option>${townCounts().map(([k, n]) => `<option value="${esc(k)}" ${k === st.where ? "selected" : ""}>${esc(townName(k))} (${n})</option>`).join("")}`;
   const sortOptions = () => SORTS.map(([k, n]) => `<option value="${k}" ${st.sort === k ? "selected" : ""}>${n}</option>`).join("");
   const sortName = () => (SORTS.find(x => x[0] === st.sort) || SORTS[0])[1];
-  const viewSwitch = () => `<div class="rg-seg rg-viewseg" role="group" aria-label="View">${[["residents","Residents"],["census","Census"]].map(([k, n]) => `<button type="button" data-view="${k}" aria-pressed="${st.view === k}"><span>${n}</span></button>`).join("")}</div>`;
+  const viewSwitch = () => "";
   const ICON_SEARCH = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
   const ICON_PLUS = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 
@@ -193,6 +199,7 @@ const Registry = (() => {
   }
   function drawGallery(){
     if (st.view === "census") return drawCensus();
+    if (st.view === "board") return drawBoard();
     const ftab = (k, label, n) => `<button type="button" class="rg-ftab ${st.filter === k ? "on" : ""}" data-filter="${k}" aria-pressed="${st.filter === k}">${label}${n != null ? ` <small>${n}</small>` : ""}</button>`;
     const chip = (k, label, n) => `<button type="button" class="ui-chip ${st.filter === k ? "on" : ""}" data-filter="${k}" aria-pressed="${st.filter === k}"><span>${label}${n != null ? ` <small>${n}</small>` : ""}</span></button>`;
     const chev = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -210,7 +217,7 @@ const Registry = (() => {
         ${st.msg ? `<p class="rg-msg ${st.err ? "err" : ""}" role="status">${esc(st.msg)}</p>` : ""}
         <div class="rg-cols">
           <div class="rg-main">
-            <div class="rg-titlerow"><div><p class="rg-eyebrow">Simerican Office of Resident Affairs</p><h2 class="rg-title">The watchlist</h2></div></div>
+            <div class="rg-titlerow"><div><p class="rg-eyebrow">Resident Registry · ${st.view === "records" ? "All files" : "Watchlist"}</p><h2 class="rg-title">${st.view === "records" ? "Resident records" : "The watchlist"}</h2></div></div>
             <div class="rg-chiprow"><div class="rg-ftabs" role="group" aria-label="Show">${ftab("All", "All files", data.sims.length)}${ftab("Housed", "Housed")}${ftab("Homeless", "Homeless")}${ftab("Townie", "Townies")}${ftab("Incomplete", "Incomplete")}</div><label class="rg-sortlab">Sorted by <b>${esc(sortName().toLowerCase())}</b>${chev}<select id="rg-sort" aria-label="Sort">${sortOptions()}</select></label></div>
             ${activeLine()}
             <div class="ui-chips rg-wherechips" role="group" aria-label="Where">${whereRows.map(([k, n, c]) => `<button type="button" class="ui-chip ${st.where === k ? "on" : ""}" data-where="${esc(k)}" aria-pressed="${st.where === k}"><span>${esc(n)} <small>${c}</small></span></button>`).join("")}</div>
@@ -221,8 +228,47 @@ const Registry = (() => {
             ${intelCard(pend)}
             ${pend.length ? `<section><p class="rg-shd">Awaiting a file</p><div class="rg-group">${pend.map(n => `<button type="button" class="rg-li" data-file="${esc(n)}"><span class="t">${esc(n)}</span><span class="rg-ofile" data-confirm>Open file</span></button>`).join("")}</div><p class="rg-foot">Named in someone's connections but not on file yet.</p></section>` : ""}
           </aside>
-        </div></div></div>`;
+        </div>${footer(1, 1)}</div></div>`;
     st.msg = ""; st.err = false;
+  }
+
+  /* ---------- case boards: one household pinned to a corkboard, strings for the connections between them ---------- */
+  function boardHouseholds(){
+    const m = new Map(); data.sims.forEach(x => { if (x.household) { if (!m.has(x.household)) m.set(x.household, []); m.get(x.household).push(x); } });
+    const tie = a => { const ids = new Set(a.map(x => x.id)); return R().all().filter(l => ids.has(l.a_sim) && ids.has(l.b_sim)).length; };
+    return [...m].filter(([, a]) => a.length > 1).map(([k, a]) => ({ name:k, sims:a.slice(0, 8), n:a.length, ties:tie(a) })).sort((x, y) => y.ties - x.ties || y.n - x.n || x.name.localeCompare(y.name));
+  }
+  function drawBoard(){
+    const hhs = boardHouseholds();
+    const cur = hhs.find(h => h.name === st.bhh) || hhs[0];
+    let body;
+    if (!cur) body = `<p class="rg-none">No household has two or more residents yet. Give a few Sims the same household and their case board appears here.</p>`;
+    else {
+      const sims = cur.sims, ids = new Set(sims.map(x => x.id)), n = sims.length, pos = new Map(), idx = new Map();
+      sims.forEach((x, i) => { const th = ((n === 2 ? 180 : -90) + i * 360 / n) * Math.PI / 180; pos.set(x.id, { x:50 + (n === 2 ? 22 : 35) * Math.cos(th), y:31 + (n === 2 ? 0 : 23) * Math.sin(th) }); idx.set(x.id, i); });
+      const sel = simById(st.bsel) && ids.has(st.bsel) ? simById(st.bsel) : sims[0];
+      const seen = new Set(), ties = R().all().filter(l => ids.has(l.a_sim) && ids.has(l.b_sim) && !seen.has(l.id) && seen.add(l.id) && !(st.hideSecrets && l.secret));
+      const curve = (a, b, t) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + 4, u = 1 - t; return { d:`M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`, x:u * u * a.x + 2 * u * t * mx + t * t * b.x, y:u * u * a.y + 2 * u * t * my + t * t * b.y }; };
+      const strings = ties.map(l => { const a = pos.get(l.a_sim), b = pos.get(l.b_sim), gap = Math.abs(idx.get(l.a_sim) - idx.get(l.b_sim)), c = curve(a, b, gap === 1 || gap === n - 1 ? .5 : .3), sd = R().side(l, l.a_sim); return { l, c, label:sd.label || (KINDS.find(k => k[0] === l.kind) || ["", ""])[1] }; });
+      const pol = x => { const p = pos.get(x.id), t = hue(x.name) % 5, rot = [-3, 1.5, 3, -2, 2][t], sec = linksFor(x.id).some(l => l.secret);
+        return `<button type="button" class="ag-pp ${sel.id === x.id ? "on" : ""}" data-bsel="${x.id}" style="left:${p.x}%;top:${p.y}%;--r:${rot}deg;--tint:${TINTS[hue(x.id || x.name) % TINTS.length][0]}"><i class="ag-pin"></i>${sec ? `<span class="rg-stamp">SECRET</span>` : ""}<span class="rg-pim">${x.portrait ? `<img loading="lazy" decoding="async" src="${esc(x.portrait)}" alt="">` : `<b>${esc(initials(x.name))}</b>`}</span><span class="ag-pn">${esc(stripNick(x.name))}</span><span class="rg-pfn">GFB-${esc(x.file_no)}</span></button>`; };
+      const kv = (k, v) => `<div class="ag-kv"><span>${k}</span><b>${v ? esc(v) : NOFILE}</b></div>`;
+      body = `<div class="ag-case"><div class="ag-cork" role="group" aria-label="${esc(cur.name)} case board">
+          <svg class="ag-strings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${strings.map(t => `<path d="${t.c.d}" class="${t.l.secret ? "sec" : ""}" vector-effect="non-scaling-stroke"/>`).join("")}</svg>
+          ${strings.map(t => `<span class="ag-rel ${t.l.secret ? "sec" : ""}" style="left:${t.c.x}%;top:${t.c.y}%">${esc(t.label)}</span>`).join("")}
+          ${sims.map(pol).join("")}${strings.length ? "" : `<p class="ag-nostr">No connections between these residents yet.</p>`}
+        </div>
+        <aside class="ag-id"><h4>File GFB-${esc(sel.file_no)}</h4>
+          <div class="ag-idp"><span class="ag-idph">${sel.portrait ? `<img src="${esc(sel.portrait)}" alt="">` : `<b>${esc(initials(sel.name))}</b>`}</span><div><p class="ag-idn">${esc(stripNick(sel.name))}</p><p class="ag-idh">${sel.simsta ? esc(sel.simsta) : "No Simmr handle"}</p>${pill(sel)}</div></div>
+          ${kv("Age", ageOf(sel))}${kv("Job", dash(sel.career))}${kv("Household", sel.household)}${kv("Connections", String(linksFor(sel.id).length))}
+          <a class="rg-b pri full" href="#/registry/${sel.id}">Open file</a></aside></div>`;
+    }
+    root.innerHTML = `<div class="site-registry fo">${header()}
+      <div class="rg-page">${moveBanner()}
+        <p class="ag-crumb">Resident Registry <span>/</span> Case boards${cur ? ` <span>/</span> <b>${esc(cur.name)}</b>` : ""}</p>
+        <div class="ag-title"><h2 class="rg-title">${cur ? `The ${esc(cur.name)} case` : "Case boards"}</h2><button type="button" class="rg-b pri rg-newbtn" data-act="new">${ICON_PLUS}Open a file</button></div>
+        ${hhs.length > 1 ? `<div class="ag-hhs" role="group" aria-label="Households">${hhs.map(h => `<button type="button" class="ui-chip ${cur && h.name === cur.name ? "on" : ""}" data-bhh="${esc(h.name)}" aria-pressed="${!!cur && h.name === cur.name}"><span>${esc(h.name)} <small>${h.n}</small></span></button>`).join("")}</div>` : ""}
+        ${body}${footer(1, 1)}</div></div>`;
   }
   /* ---------- census ----------
      Whole save or one town. A checking balance is the open checking accounts a Sim holds (alone or joint) in Harbor Trust and Porchlight. No balance means "not on file", never $0. */
@@ -277,18 +323,24 @@ const Registry = (() => {
             </div>
           </div>
           <aside class="rg-side"><section class="rg-csec"><p class="rg-shd">Where</p><div class="rg-group">${rows.map(([k, n, ct]) => `<button type="button" class="rg-li" data-cscope="${esc(k)}" aria-pressed="${scope === k}"><span class="t">${esc(n)}</span><span class="v">${ct}</span><span class="rg-tick" aria-hidden="true">${scope === k ? "✓" : ""}</span></button>`).join("")}</div></section></aside>
-        </div></div></div>`;
+        </div>${footer(1, 1)}</div></div>`;
     st.msg = ""; st.err = false;
   }
 
   /* ---------- header and the move banner ---------- */
   const EYE = `<svg class="rg-seal" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>`;
-  const SEAL = `<svg class="rg-seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/><path d="M32 14l10 18-10 18-10-18z" fill="currentColor"/><path d="M32 14l10 18H22z" fill="currentColor" opacity=".55"/></svg>`;
+  const SEAL = `<svg class="ag-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="ag-ring" d="M50 50 m-39 0 a39 39 0 1 1 78 0 a39 39 0 1 1 -78 0"/></defs><circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="1.4"/><text font-size="7.4" font-weight="600" letter-spacing="1.6" fill="currentColor"><textPath href="#ag-ring">OFFICE OF RESIDENT AFFAIRS ★ SIMERICA ★ EST. YEAR 1 ★</textPath></text><path d="M26 50s9-13 24-13 24 13 24 13-9 13-24 13-24-13-24-13z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="50" cy="50" r="7" fill="currentColor"/></svg>`;
+  const AG_VIEWS = [["residents","Watchlist"],["board","Case boards"],["records","Records"],["census","Census"]];
   function header(){
     const upd = data.updated ? new Date(data.updated + "T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "";
-    return `<header class="rg-agency" id="rg-agency">${EYE}<div><small>Simerican Office of Resident Affairs · Field office</small><b>Resident Registry</b></div>
-      <div class="rg-meta">${data.sims.length} residents on file${upd ? `<br>Records current to ${upd}` : ""}</div>
+    const flag = st.view === "board" || st.view === "records" || st.view === "census" ? st.view : "residents";
+    return `<div class="ag-gov"><i class="ag-flag"></i><span>An official website of the Simerican government.</span>${upd ? `<span class="ag-r">Records current to ${upd}</span>` : ""}</div>
+      <header class="rg-agency ag-mast" id="rg-agency">${SEAL}<div class="ag-wm"><small>Simerican Department of Civil Affairs</small><b>Office of Resident Affairs</b><i>Everyone is on file.</i></div>
+      <nav class="ag-links" aria-label="Registry views">${AG_VIEWS.map(([k, n]) => `<button type="button" data-view="${k}" class="${!curId && flag === k ? "on" : ""}" ${!curId && flag === k ? 'aria-current="page"' : ""}>${n}</button>`).join("")}</nav>
       <button type="button" class="rg-hdrnew" data-act="new" aria-label="New resident"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>`;
+  }
+  function footer(n, of){
+    return `<footer class="ag-foot"><span>Privacy</span><span>Records Act</span><span>Accessibility</span><span>Report a problem</span><em>Form ORA-12 · Page ${n} of ${of}</em></footer>`;
   }
   function moveBanner(){
     if (R().isMoved()) return st.move && st.move.done ? moveDone() : "";
@@ -864,7 +916,7 @@ const Registry = (() => {
     } else main = dossier(s);
     root.innerHTML = `<div class="site-registry fo is-file ${E ? "is-editing" : ""}">${header()}${navbar(s)}
       <div class="rg-page">${moveBanner()}${st.msg ? `<p class="rg-msg ${st.err ? "err" : ""}" role="status">${esc(st.msg)}</p>` : ""}
-        ${main}
+        ${main}${footer(1, 1)}
       </div>
       ${st.lists ? listsSheet() : ""}
     </div>`;
@@ -981,7 +1033,9 @@ const Registry = (() => {
       const fl = t.closest("[data-filter]"); if (fl) { st.filter = fl.dataset.filter; return draw(); }
       const wh = t.closest("[data-where]"); if (wh) { st.where = wh.dataset.where; return draw(); }
       const cs = t.closest("[data-cscope]"); if (cs) { st.cscope = cs.dataset.cscope; return draw(); }
-      const vw = t.closest("[data-view]"); if (vw) { st.view = vw.dataset.view; return draw(); }
+      const bh = t.closest("[data-bhh]"); if (bh) { st.bhh = bh.dataset.bhh; st.bsel = null; return draw(); }
+      const bs = t.closest("[data-bsel]"); if (bs) { st.bsel = bs.dataset.bsel; return draw(); }
+      const vw = t.closest("[data-view]"); if (vw) { st.view = vw.dataset.view; if (curId) { location.hash = "#/registry"; return; } return draw(); }
       const tb = t.closest("[data-tab]"); if (tb) { st.tab = tb.dataset.tab; st.openLink = null; return draw(); }
       const ad = t.closest("[data-addat]"); if (ad && s) { const [tab, key] = ad.dataset.addat.split(":"); st.tab = tab; startEdit(s, key === "owns" ? "owns" : key === "home" ? "home" : key); return draw(); }
       const ut = t.closest("[data-untrait]"); if (ut && st.draft) { st.draft.traits.splice(Number(ut.dataset.untrait), 1); return draw(); }
