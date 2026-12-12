@@ -474,3 +474,68 @@ button.rg-evmain:active{background:var(--panel2)}
 .rg-fmatch{margin:4px 16px 0;font-size:15px;color:var(--muted)}
 .rg-sheetui .ui-chips.wrap{flex-wrap:wrap;overflow:visible}
 
+
+/* ===== Field office (Dec 2026): the approved dossier look. Plum office bar, warm paper, berry accent, Sim portraits first.
+   Colors are variables, so the rest of the Registry follows. Light only. ===== */
+html:root .site-registry.fo{
+  --paper:#F5EFEC; --panel:#FFFFFF; --panel2:#F0E8F4; --ink:#2A2233; --muted:#6F6577; --faint:#9A90A2; --rule:#E7DDDA; --rule2:#EFE7E4;
+  --chrome:#2A2233; --chrome2:#3C3249; --onChrome:#F5EFEC; --onChromeDim:#B7ABC2;
+  --accent:#B03A72; --accentSoft:#F8E3EC; --onAccent:#FFFFFF; --stamp:#D6453D; --stampSoft:#FBE3E0;
+  --housed:#2F7A55; --housedSoft:#E1F1E8; --homeless:#9A5A06; --homelessSoft:#FCEBD8; --townie:#6F6577; --townieSoft:#EFE7F4;
+  --women:#B03A72; --men:#2B7A78; --bar:#9A90A2;
+  --fam:#3E8A5E; --rom:#C2417A; --ex:#8A6A2F; --work:#2B7A78; --friend:#6B55A8;
+  --editbar:#EEE7FB; --editline:#8E6FD0; --editink:#4B3A8A;
+  --lav:#EEE7FB; --lav2:#E4D9FA;
+  --serif:"Source Serif 4",Georgia,serif; --hand:"Caveat","Segoe Script",cursive;
+  --r-box:16px; color-scheme:light;
+}
+.site-registry.fo :focus-visible{outline:3px solid #8E6FD0;outline-offset:2px}
+.site-registry.fo .rg-agency b{font-weight:700}
+.site-registry.fo .rg-seal{width:30px;height:30px}
+.site-registry.fo .rg-title,.site-registry.fo .rg-rec h2,.site-registry.fo .rg-cb b{font-family:var(--serif);font-weight:600}
+.site-registry.fo .rg-shd{font:700 12px var(--mono);letter-spacing:.12em}
+.site-registry.fo .rg-group{box-shadow:0 6px 14px -10px rgba(42,34,51,.4)}
+.site-registry.fo .rg-nav{background:var(--paper)}
+/* the watchlist: portraits are the point */
+.site-registry.fo .rg-card{border-radius:16px;box-shadow:0 8px 16px -10px rgba(42,34,51,.45);transition:transform .12s}
+.site-registry.fo .rg-card:active{transform:scale(.985)}
+.site-registry.fo .rg-cph{background:linear-gradient(160deg,var(--lav),var(--lav2));color:#8E6FD0;font-family:var(--serif)}
+.site-registry.fo .rg-cph img{object-fit:cover;object-position:50% 20%}
+.site-registry.fo .rg-cb{padding:12px 14px 14px}
+/* the dossier header: lavender, portrait, serif name, household faces */
+.fo-hd{background:linear-gradient(135deg,#F3ECFF,var(--lav2));border-radius:24px;display:flex;align-items:center;gap:26px;padding:22px 28px;min-height:190px;box-shadow:inset 0 0 0 1px #fff,0 10px 24px -16px rgba(42,34,51,.55);margin-bottom:18px}
+.fo-ph{width:130px;height:150px;flex:none;border:5px solid #fff;border-radius:22px;background:#E4E9F2;overflow:hidden;display:grid;place-items:center;font:600 34px var(--serif);color:#8E6FD0;box-shadow:0 8px 16px -8px rgba(42,34,51,.45)}
+.fo-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.fo-hb{min-width:0}
+.fo-fn{margin:0 0 4px;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#6F6577}
+.fo-hd h2{margin:0;font:600 40px/1.1 var(--serif);color:#2A2233;overflow-wrap:anywhere}
+.fo-meta{margin:6px 0 10px;font:500 15px var(--mono);color:#6F6577}
+.fo-hh{margin:16px 0 0;display:flex;align-items:center;gap:12px;font:600 16px var(--sans);color:var(--accent);flex-wrap:wrap}
+.fo-faces{display:flex;gap:4px}
+.fo-face{width:36px;height:36px;border-radius:50%;overflow:hidden;display:block;border:2px solid #fff;background:#fff;flex:none}
+.fo-face img,.fo-face span{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;font:700 12px var(--sans);color:#fff}
+/* body: cards on the left, associates on the right */
+.fo-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.fo-main>*,.fo-side>*{margin-bottom:16px}
+.fo-card{background:var(--panel);border-radius:16px;box-shadow:0 6px 14px -10px rgba(42,34,51,.4);padding:16px 20px}
+.fo-card h4,.fo-h4{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fo-h4{margin-left:4px}
+.fo-card .rg-group{box-shadow:none;background:none;border-radius:0}
+.fo-card .rg-meter{padding:4px 0 0}
+.fo-card .rg-li{padding-left:0;padding-right:0}
+.fo-kv{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:46px;border-bottom:1px solid var(--rule2);font:16px var(--sans)}
+.fo-kv:last-child{border:0}.fo-kv span{color:var(--muted)}.fo-kv b{font-weight:600;text-align:right}
+.site-registry.fo .rg-meter .bar{height:10px;border-radius:5px}
+.site-registry.fo .rg-meter .bar i{background:linear-gradient(90deg,#B03A72,#E0705A)}
+.site-registry.fo .rg-tg{background:#EEE7FB}
+.site-registry.fo .rg-st.sec{transform:rotate(3deg);border-radius:3px;background:var(--stamp);color:#fff}
+.fo-side .rg-shd{margin-left:4px}
+.fo-stats>div,.fo-file>section,.fo-file>div{margin-bottom:14px}
+@container site (max-width:1000px){
+  .fo-grid{grid-template-columns:minmax(0,1fr)}
+}
+@container site (max-width:600px){
+  .fo-hd{padding:16px;gap:16px;min-height:0;align-items:flex-start;border-radius:20px}
+  .fo-ph{width:96px;height:112px;border-width:4px;border-radius:18px}
+  .fo-hd h2{font-size:28px}
+}

@@ -71,7 +71,7 @@ const Simsta = (() => {
   const commentsOf = p => [...(p.comments || []), ...CL().commentsOf(p.id).map(c => ({ author:c.author, text:c.body, cloud:true }))];
   const likedBy = p => [...new Set([...(p.liked_by || []), ...CL().likersOf(p.id)])];
   const likesOf = p => Number(p.likes || 0) + CL().addedOf(p.id);
-  async function loadCloud(){ try { if (await CL().refresh()) draw(); } catch (e) { console.warn("Simsta comments didn't load.", e); } }
+  async function loadCloud(){ try { if (await CL().refresh()) draw(); } catch (e) { console.warn("Simmr comments didn't load.", e); } }
 
   /* ---------- post card ---------- */
   function postHTML(p, full){
@@ -122,7 +122,7 @@ const Simsta = (() => {
     const a = acct(key);
     if (!a){
       const s = sim(key); if (!s) return feedHTML();
-      return `<div class="sm-prof"><div class="sm-noacct">${av({ key:s.id, name:s.name }, 150)}<h2 style="color:var(--ink)">${esc(clean(s.name))} isn't on Simsta</h2><p>Give them a handle to start posting as them.</p><button class="sm-btn hot" data-editprof="${s.id}">Create account</button></div></div>`;
+      return `<div class="sm-prof"><div class="sm-noacct">${av({ key:s.id, name:s.name }, 150)}<h2 style="color:var(--ink)">${esc(clean(s.name))} isn't on Simmr</h2><p>Give them a handle to start posting as them.</p><button class="sm-btn hot" data-editprof="${s.id}">Create account</button></div></div>`;
     }
     const mine = posts().filter(p => p.author === key), tagged = posts().filter(p => (p.tags || []).includes(key));
     const list = st.tab === "tagged" ? tagged : mine;
@@ -139,14 +139,14 @@ const Simsta = (() => {
   }
 
   const acctRow = a => `<button class="sm-acct" data-u="${a.key}">${av(a, 28, postedRecently(a.key))}<span class="nm">${esc(a.handle)}${a.alt ? `<small>alt</small>` : ""}</span></button>`;
-  const simRow = s => `<button class="sm-acct" data-u="${s.id}">${av({ key:s.id, name:s.name }, 28)}<span class="nm">${esc(clean(s.name))}<small>Not on Simsta</small></span></button>`;
+  const simRow = s => `<button class="sm-acct" data-u="${s.id}">${av({ key:s.id, name:s.name }, 28)}<span class="nm">${esc(clean(s.name))}<small>Not on Simmr</small></span></button>`;
   function railList(){
     if (st.q.trim()) { const m = matches(st.q.trim()).slice(0, 8), n = simMatches(st.q.trim()).slice(0, 4); return m.length || n.length ? m.map(acctRow).join("") + n.map(simRow).join("") : `<p class="sm-none">No one matches.</p>`; }
     const r = recent(); return r.length ? `<div class="sm-acctlbl">${posts().length ? "Recently active" : "Accounts"}</div>${r.map(acctRow).join("")}` : "";
   }
   function dirRows(){
     const q = st.dq.trim(), A = q ? matches(q) : accts(), S = q ? simMatches(q) : data.sims.filter(s => !s.simsta).sort((a,b) => clean(a.name).localeCompare(clean(b.name)));
-    const row = (a, isSim) => `<button class="sm-dirrow" data-u="${isSim ? a.id : a.key}">${isSim ? av({ key:a.id, name:a.name }, 40) : av(a, 40, postedRecently(a.key))}<span><b>${esc(isSim ? clean(a.name) : a.handle)}</b><small>${isSim ? "Not on Simsta" : esc(a.name) + (a.alt ? ", alt" : "")}</small></span><span class="ct">${isSim ? "" : (posts().filter(p => p.author === a.key).length || "")}</span></button>`;
+    const row = (a, isSim) => `<button class="sm-dirrow" data-u="${isSim ? a.id : a.key}">${isSim ? av({ key:a.id, name:a.name }, 40) : av(a, 40, postedRecently(a.key))}<span><b>${esc(isSim ? clean(a.name) : a.handle)}</b><small>${isSim ? "Not on Simmr" : esc(a.name) + (a.alt ? ", alt" : "")}</small></span><span class="ct">${isSim ? "" : (posts().filter(p => p.author === a.key).length || "")}</span></button>`;
     return A.length || S.length ? A.map(a => row(a)).join("") + S.map(s => row(s, true)).join("") : `<p class="sm-none">No one matches.</p>`;
   }
   function accountsHTML(){ return `<div class="sm-prof"><div class="sm-dirhead"><h1>All Sims</h1><input id="sm-dq" type="search" placeholder="Search by name or handle" value="${esc(st.dq)}" aria-label="Search all Sims" autocomplete="off"></div><div class="sm-dir" id="sm-dir">${dirRows()}</div></div>`; }
@@ -155,12 +155,12 @@ const Simsta = (() => {
   /* phone: one slim bar. Logo, Home, Explore, New post, and your account avatar (opens Switch) */
   function barHTML(view){
     const me = actor();
-    return `<header class="sm-bar"><button class="sm-wm" data-go="" aria-label="Simsta home">${mark("smg-bar")}<span>sim<i>sta</i></span></button>
+    return `<header class="sm-bar"><button class="sm-wm" data-go="" aria-label="Simmr home"><span class="sm-mk">simmr</span></button>
       <nav class="sm-barnav"><button class="ui-tap" data-go="" aria-label="Home" aria-current="${view === "feed"}">${ICON.home}</button><button class="ui-tap" data-go="explore" aria-label="Explore" aria-current="${view === "explore"}">${ICON.explore}</button><button class="ui-tap" data-new aria-label="New post"><span class="sm-plus">${ICON.plus}</span></button>${me ? `<button class="ui-tap" data-switch aria-label="Acting as ${esc(me.handle)}. Switch account">${av(me, 32)}</button>` : ""}</nav></header>`;
   }
   function railHTML(view){
     const me = actor();
-    return `<aside class="sm-rail"><button class="sm-wm" data-go="" aria-label="Simsta home">${mark("smg-rail")}<span>sim<i>sta</i></span></button>
+    return `<aside class="sm-rail"><button class="sm-wm" data-go="" aria-label="Simmr home"><span class="sm-mk">simmr</span></button>
       ${me ? `<button class="sm-actor" data-switch>${av(me, 32)}<span><small>Acting as</small><b>${esc(me.handle)}</b></span><em>Switch</em></button>` : ""}
       <button class="sm-nav" data-go="" aria-current="${view === "feed"}">${ICON.home}<span>Home</span></button>
       <button class="sm-nav" data-go="explore" aria-current="${view === "explore"}">${ICON.explore}<span>Explore</span></button>
@@ -212,7 +212,7 @@ const Simsta = (() => {
   }
 
   /* ---------- New post / Edit post: the shared bottom sheet (UI.sheet), kept in step with st.modal and st.draft ---------- */
-  const slotAttr = d => PhotoSlot.attr({ title:"Simsta post", shape:"portrait", aspect:.8, outW:1080, sims:d.author ? [String(d.author).split("~")[0]] : [], current:d.photo || "" });
+  const slotAttr = d => PhotoSlot.attr({ title:"Simmr post", shape:"portrait", aspect:.8, outW:1080, sims:d.author ? [String(d.author).split("~")[0]] : [], current:d.photo || "" });
   function postSheetView(){
     const d = st.draft, editing = !!d.id;
     const err = st.err ? `<p class="sm-err">${esc(st.err)}</p>` : "", up = st.uploading ? `<p class="sm-note">Adding photo...</p>` : "";

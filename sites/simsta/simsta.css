@@ -249,3 +249,37 @@
   .sm-feed{max-width:none}
   .sm-prof{padding-top:16px}
 }
+
+/* ===== Simmr (Dec 2026): the approved look. Always dark: near-black plum over her lime and magenta dot background,
+   hot pink and one clear green. Pink is the brand; green only on Follow, hashtags and Post. ===== */
+html:root:root .site-sm,html:root:root .sm-sheet{
+  --bg:#170E19; --soft:rgba(255,255,255,.07); --ink:#F8EEF4; --muted:#BBA9BA; --line:rgba(255,255,255,.12);
+  --hot:#FF4F9A; --hotSoft:rgba(255,79,154,.2); --hotDeep:#FF86B8; --grad:linear-gradient(110deg,#FF4F9A,#FF8A4D);
+  --green:#7FE06B; --greenSoft:rgba(127,224,107,.16);
+  --mk:"Permanent Marker","Bricolage Grotesque",cursive; color-scheme:dark;
+}
+.site-sm{background:linear-gradient(rgba(14,8,16,.72),rgba(14,8,16,.72)),url("img/bg.jpg") center/cover fixed #170E19}
+.sm-rail{border-right-color:rgba(255,255,255,.1);background:rgba(20,12,22,.45);backdrop-filter:blur(14px)}
+.sm-wm.sm-wm,.sm-wm{padding:6px 12px 22px}
+.sm-mk{font:400 30px/1 var(--mk);letter-spacing:.02em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;transform:rotate(-3deg);display:inline-block}
+.sm-nav:hover{background:rgba(255,255,255,.08)}
+.sm-new{background:var(--green);color:#10200C;border-radius:99px;font-weight:800}
+.sm-new:hover{background:#97EC85}
+.sm-post{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:6px 14px 14px;margin-bottom:22px;box-shadow:0 14px 28px -18px rgba(0,0,0,.8)}
+.sm-photo{border-radius:14px;border-color:rgba(255,255,255,.1)}
+.sm-tags button,.sm-mention{color:var(--green)}
+.sm-av{color:#fff;background:linear-gradient(135deg,#7A2E86,#B83A7A)}
+.sm-av.ring{box-shadow:0 0 0 2px #170E19,0 0 0 4px var(--hot)}
+.sm-btn{background:rgba(255,255,255,.1);border-radius:99px;color:var(--ink)}
+.sm-btn:hover{background:rgba(255,255,255,.16)}
+.sm-btn.hot,.sm-btn.tint{background:var(--green);color:#10200C}
+.sm-btn.hot:hover,.sm-btn.tint:hover{background:#97EC85;filter:none}
+.sm-comform button,.sm-form header .go{color:var(--green)}
+.sm-form{background:#1F1322;border:1px solid rgba(255,255,255,.12)}
+.sm-modal{background:rgba(8,4,10,.7)}
+.sm-phero{border-bottom-color:rgba(255,255,255,.12)}
+.sm-tabs button[aria-current="true"]{border-top-color:var(--hot)}
+.sm-barnav [aria-current="true"]{color:var(--hot)}
+.sm-bar{background:rgba(20,12,22,.7);backdrop-filter:blur(14px);border-bottom-color:rgba(255,255,255,.1)}
+.sm-grid button{border-radius:8px}
+.sm-grid{gap:6px}
