@@ -189,7 +189,7 @@ const Registry = (() => {
     const filtered = !!st.where || st.sort !== "name";
     const pend = pendingNames(), towns = townCounts();
     const whereRows = [["", "Everywhere", data.sims.length], ...towns.map(([k, n]) => [k, townName(k), n])];
-    root.innerHTML = `<div class="site-registry">${header()}
+    root.innerHTML = `<div class="site-registry fo">${header()}
       <div class="rg-page">${moveBanner()}
         <div class="rg-bar">${viewSwitch()}
           <div class="rg-searchrow"><label class="rg-searchbox">${ICON_SEARCH}<input class="rg-search" id="rg-q" type="search" placeholder="Search a name" aria-label="Search residents" value="${esc(st.q)}" autocomplete="off"></label>
@@ -246,7 +246,7 @@ const Registry = (() => {
     const maxStage = Math.max(1, ...c.stageRows.map(r => r[1])), maxBand = Math.max(1, ...c.bands.map(r => r[1]));
     const bars = (items, max) => `<div class="rg-group rg-bars">${items.map(([l, n]) => `<div class="rg-li static"><span class="t">${esc(l)}</span><span class="rg-track" aria-hidden="true"><i style="width:${Math.round(n / max * 100)}%"></i></span><span class="n">${n}</span></div>`).join("")}</div>`;
     const money0 = v => "$" + Math.round(v).toLocaleString("en-US");
-    root.innerHTML = `<div class="site-registry">${header()}
+    root.innerHTML = `<div class="site-registry fo">${header()}
       <div class="rg-page">${moveBanner()}
         <div class="rg-bar">${viewSwitch()}</div>
         <div class="rg-cols">
@@ -271,10 +271,11 @@ const Registry = (() => {
   }
 
   /* ---------- header and the move banner ---------- */
+  const EYE = `<svg class="rg-seal" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>`;
   const SEAL = `<svg class="rg-seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/><path d="M32 14l10 18-10 18-10-18z" fill="currentColor"/><path d="M32 14l10 18H22z" fill="currentColor" opacity=".55"/></svg>`;
   function header(){
     const upd = data.updated ? new Date(data.updated + "T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "";
-    return `<header class="rg-agency" id="rg-agency">${SEAL}<div><small>Simerican Office of Resident Affairs</small><b>Resident Registry</b></div>
+    return `<header class="rg-agency" id="rg-agency">${EYE}<div><small>Simerican Office of Resident Affairs · Field office</small><b>Resident Registry</b></div>
       <div class="rg-meta">${data.sims.length} residents on file${upd ? `<br>Records current to ${upd}` : ""}</div>
       <button type="button" class="rg-hdrnew" data-act="new" aria-label="New resident"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></header>`;
   }
@@ -326,7 +327,7 @@ const Registry = (() => {
     if (st.editing) return `<nav class="rg-nav editing" aria-label="Editing"><button type="button" class="rg-nb" data-act="canceledit">Cancel</button><span class="c">Editing</span><button type="button" class="rg-nb strong" data-act="savefile" ${st.busy ? "disabled" : ""}>${st.busy ? "Saving..." : "Save"}</button></nav>`;
     const nb = neighbors(s.id), hasSecret = linksFor(s.id).some(l => l.secret);
     const arrow = (id, icon, label) => id ? `<a class="rg-nb ic rg-pn" href="#/registry/${id}" aria-label="${label}">${icon}</a>` : `<span class="rg-nb ic rg-pn off" aria-hidden="true">${icon}</span>`;
-    const eye = (st.tab === "connections" || st.tab === "file") && hasSecret ? `<button type="button" class="rg-nb ic" data-act="hidesecrets" aria-label="${st.hideSecrets ? "Show secrets" : "Hide secrets"}" aria-pressed="${st.hideSecrets}">${iconEye(st.hideSecrets)}</button>` : "";
+    const eye = hasSecret ? `<button type="button" class="rg-nb ic" data-act="hidesecrets" aria-label="${st.hideSecrets ? "Show secrets" : "Hide secrets"}" aria-pressed="${st.hideSecrets}">${iconEye(st.hideSecrets)}</button>` : "";
     return `<nav class="rg-nav" aria-label="Resident file"><a class="rg-nb back" href="#/registry"><span aria-hidden="true">‹</span> Residents</a>
       <span class="c">GFB-${esc(s.file_no)}${nb.at >= 0 ? `<span class="rg-of"> · ${nb.at + 1} of ${nb.total}</span>` : ""}</span>
       <span class="r">${arrow(nb.prev, ICON_UP, "Previous resident")}${arrow(nb.next, ICON_DOWN, "Next resident")}${eye}<button type="button" class="rg-nb strong" data-act="edit">Edit</button></span></nav>`;
@@ -336,7 +337,7 @@ const Registry = (() => {
   function recCard(s){
     const E = st.editing, d = st.draft, ph = E ? d.portrait : s.portrait, nm = E ? (d.name || s.name) : s.name;
     return `<div class="rg-rec"><div class="rg-phwrap"><div class="rg-photo">${ph ? `<img src="${esc(ph)}" alt="">` : esc(initials(nm))}</div>${E ? `<button type="button" class="rg-b sm" data-act="portrait">${ph ? "Change photo" : "Add photo"}</button>` : ""}</div>
-      <div class="rg-recb"><p class="rg-fn">File GFB-${esc(s.file_no)}</p>${E ? `<input class="rg-input rg-name" data-d="name" value="${esc(d.name)}" aria-label="Full name">` : `<h2>${esc(s.name)}</h2>`}<p class="rg-hd">${s.simsta ? esc(s.simsta) : "No Simsta handle"}</p>${pill(s)}</div></div>`;
+      <div class="rg-recb"><p class="rg-fn">File GFB-${esc(s.file_no)}</p>${E ? `<input class="rg-input rg-name" data-d="name" value="${esc(d.name)}" aria-label="Full name">` : `<h2>${esc(s.name)}</h2>`}<p class="rg-hd">${s.simsta ? esc(s.simsta) : "No Simmr handle"}</p>${pill(s)}</div></div>`;
   }
   const trio = s => `<div class="rg-trio">${[["Age", ageTrio(s)], ["Job", dash(s.career)], ["Home", s.household]].map(([k, v]) => `<div><small>${k}</small><b>${v ? esc(v) : NOFILE}</b></div>`).join("")}</div>`;
   const compactRow = s => `<div class="rg-group"><div class="rg-li rg-person static"><span class="rg-idp">${photoOf(s)}</span><span class="t"><b>${esc(s.name)}</b><small>${esc(meta(s, true))}</small></span>${pill(s)}</div></div>`;
@@ -353,7 +354,7 @@ const Registry = (() => {
       <div id="rg-at-career"><dt>Job</dt><dd><input class="rg-input" data-d="career" value="${esc(d.career)}" aria-label="Job"></dd></div>
       <div id="rg-at-household"><dt>Household</dt><dd>${d.newHousehold ? `<input class="rg-input" data-d="household" value="${esc(d.household || "")}" placeholder="New household name" aria-label="New household name">` : `<select class="rg-input" data-d="household" aria-label="Household"><option value="">Pick a household</option>${hh.map(h => `<option ${h === d.household ? "selected" : ""}>${esc(h)}</option>`).join("")}<option value="__new">New household…</option></select>`}</dd></div>
       <div id="rg-at-townie"><dt>Status</dt><dd><label class="rg-check"><input type="checkbox" data-d="townie" ${d.townie ? "checked" : ""}> Townie (never needs a home)</label><small class="rg-help">Housed or Homeless comes from the address.</small></dd></div>
-      <div id="rg-at-simsta"><dt>Simsta</dt><dd><input class="rg-input" data-d="simsta" value="${esc(d.simsta || "")}" placeholder="@handle" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Simsta handle"></dd></div>
+      <div id="rg-at-simsta"><dt>Simmr</dt><dd><input class="rg-input" data-d="simsta" value="${esc(d.simsta || "")}" placeholder="@handle" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Simmr handle"></dd></div>
       <div id="rg-at-residence"><dt>Town</dt><dd><input class="rg-input" data-d="residence" list="rg-dl-res" value="${esc(d.residence || "")}" aria-label="Town"><datalist id="rg-dl-res">${places().map(p => `<option value="${esc(p)}">`).join("")}</datalist></dd></div>
       <div><dt>Headshot</dt><dd><button type="button" class="rg-link" data-act="headshot">${d.headshot ? "Change Huddl headshot" : "Add Huddl headshot"}</button></dd></div>
     </dl></div></section>`;
@@ -788,7 +789,7 @@ const Registry = (() => {
       ...ev.map(e => row(calLink(e.season, e.day), e.title, `Calendar · ${e.season}, day ${e.day}`)),
       ...lg.map(l => row(calLink(l.season, l.day), l.title || (String(l.text || "").length > 90 ? String(l.text).slice(0, 88) + "…" : l.text || ""), `Logged · Year ${l.year}, ${l.season}, day ${l.day}`)),
       ...pl.map(t => row(`#/plumb/sim:${s.id}`, t.title, `Plumb · ${t.done ? "Completed" : t.when === "now" ? "In progress" : "Planned"}`)),
-      ...ps.slice(0, 6).map(p => row(`#/simsta/u/${encodeURIComponent(p.author)}`, p.caption ? String(p.caption).slice(0, 80) : "Post", "Simsta" + (p.date && p.date.season ? " · " + p.date.season + " " + p.date.day : "")))];
+      ...ps.slice(0, 6).map(p => row(`#/simsta/u/${encodeURIComponent(p.author)}`, p.caption ? String(p.caption).slice(0, 80) : "Post", "Simmr" + (p.date && p.date.season ? " · " + p.date.season + " " + p.date.day : "")))];
     return items.join("");
   }
   /* case-note formatting: ## heading, **bold**, *italic*, "- " bullets. Text is escaped first. */
@@ -815,22 +816,44 @@ const Registry = (() => {
       <div class="rg-sfoot"><button type="button" class="rg-b quiet" data-act="listsclose">Cancel</button><button class="rg-b pri">Save lists</button></div></form></div>`;
   }
 
+
+  /* ---------- the dossier (view mode): one page, no tabs. Edit mode keeps the three tabs. ---------- */
+  const hhFaces = s => (s.household ? data.sims.filter(x => x.household === s.household && x.id !== s.id) : []).slice(0, 6)
+    .map(x => `<a class="fo-face" href="#/registry/${esc(x.id)}" aria-label="${esc(stripNick(x.name))}" title="${esc(stripNick(x.name))}">${avSq(x.name, x.portrait)}</a>`).join("");
+  function dossier(s){
+    const ph = s.portrait, hh = s.household;
+    const rows = [["Job", dash(s.career)], ["Age", ageSide(s)], ["Gender", s.gender], ["Known address", hh], ["Town", s.residence]];
+    return `<div class="fo-hd"><div class="fo-ph">${ph ? `<img src="${esc(ph)}" alt="">` : esc(initials(s.name))}</div>
+        <div class="fo-hb"><p class="fo-fn">File GFB-${esc(s.file_no)}</p><h2>${esc(s.name)}</h2><p class="fo-meta">${s.simsta ? esc(s.simsta) : "No Simmr handle"}${ageOf(s) ? " · " + esc(ageOf(s)) : ""}</p>${pill(s)}
+          ${hh ? `<p class="fo-hh">${esc(hh)} household <span class="fo-faces">${hhFaces(s)}</span></p>` : ""}</div></div>
+      <div class="fo-grid"><div class="fo-main">
+        <section class="fo-card"><h4>Intel level</h4>${meter(s)}</section>
+        <section class="fo-card"><h4>Cover story</h4>${rows.map(([k, v]) => `<div class="fo-kv"><span>${k}</span><b>${v ? esc(v) : NOFILE}</b></div>`).join("")}</section>
+        <div class="fo-stats"><h4 class="fo-h4">Stats</h4>${profileTab(s)}</div>
+        <div class="fo-file"><h4 class="fo-h4">The file</h4>${fileTab(s)}</div>
+      </div><aside class="fo-side"><h4 class="fo-h4">Known associates</h4>${connectionsTab(s)}</aside></div>`;
+  }
+
   /* ---------- full render ---------- */
   const TABS = [["profile","Profile"],["connections","Connections"],["file","File"]];
   function draw(){
     if (!curId || !simById(curId)) return drawGallery();
-    const s = simById(curId), E = st.editing, body = { profile:profileTab, connections:connectionsTab, file:fileTab }[st.tab](s);
-    const nConn = linksFor(s.id).filter(l => !(st.hideSecrets && l.secret)).length;
+    const s = simById(curId), E = st.editing;
     const keepY = root.scrollTop;
-    const head = E ? recCard(s) : st.tab === "profile" ? recCard(s) + trio(s) : compactRow(s);
-    root.innerHTML = `<div class="site-registry is-file ${E ? "is-editing" : ""}">${header()}${navbar(s)}
-      <div class="rg-page">${moveBanner()}${st.msg ? `<p class="rg-msg ${st.err ? "err" : ""}" role="status">${esc(st.msg)}</p>` : ""}
-        <div class="rg-fcols"><div class="rg-fmain">
-          <div class="rg-head">${head}</div>
-          ${E ? facts(s) : ""}
+    let main;
+    if (E) {
+      const body = { profile:profileTab, connections:connectionsTab, file:fileTab }[st.tab](s);
+      const nConn = linksFor(s.id).filter(l => !(st.hideSecrets && l.secret)).length;
+      main = `<div class="rg-fcols"><div class="rg-fmain">
+          <div class="rg-head">${recCard(s)}</div>
+          ${facts(s)}
           <div class="rg-seg rg-tabseg" role="tablist" aria-label="File sections">${TABS.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${st.tab === k}"><span>${n}${k === "connections" ? ` <em>${nConn}</em>` : ""}</span></button>`).join("")}</div>
           <div class="rg-tabbody" role="tabpanel">${body}</div>
-        </div>${E ? "" : `<aside class="rg-fside" aria-label="Resident card">${recCard(s)}${sideFacts(s)}</aside>`}</div>
+        </div></div>`;
+    } else main = dossier(s);
+    root.innerHTML = `<div class="site-registry fo is-file ${E ? "is-editing" : ""}">${header()}${navbar(s)}
+      <div class="rg-page">${moveBanner()}${st.msg ? `<p class="rg-msg ${st.err ? "err" : ""}" role="status">${esc(st.msg)}</p>` : ""}
+        ${main}
       </div>
       ${st.lists ? listsSheet() : ""}
     </div>`;
